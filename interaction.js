@@ -56,7 +56,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const root=document.documentElement;
  const main=document.querySelector('main');
  if(!main)return;
- const path=location.pathname.replace(/\/$/,'');
+ const path=location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'');
  const isInfo=path.endsWith('/about-2'), isContact=path.endsWith('/contact');
  const home=main.classList.contains('v2-home');
  const existing=Array.from(document.querySelectorAll('.home-language,.language-switch'));
@@ -137,6 +137,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  Object.assign(translations,{"Performance":["Performance","Performance","퍼포먼스"],"Video":["Video","Video","영상"],"Video · sound":["Video · sound","Video · Ton","영상 · 사운드"],"Video · sound · artist book":["Video · sound · artist book","Video · Ton · Künstlerbuch","영상 · 사운드 · 아티스트 북"],"Video · Full HD":["Video · Full HD","Video · Full HD","영상 · Full HD"],"Participatory performance":["Participatory performance","Partizipative Performance","참여형 퍼포먼스"],"Sound · storyboard":["Sound · storyboard","Ton · Storyboard","사운드 · 스토리보드"],"Simulation":["Simulation","Simulation","시뮬레이션"],"Performance · installation":["Performance · installation","Performance · Installation","퍼포먼스 · 설치"],"Installation":["Installation","Installation","설치"],"Performance · video":["Performance · video","Performance · Video","퍼포먼스 · 영상"],"Film · performance":["Film · performance","Film · Performance","영화 · 퍼포먼스"],"Screening":["Screening","Screening","상영"],"Group Exhibition":["Group Exhibition","Gruppenausstellung","단체전"],"Group exhibition":["Group exhibition","Gruppenausstellung","단체전"],"Solo Exhibition":["Solo Exhibition","Einzelausstellung","개인전"],"Special Exhibition":["Special Exhibition","Sonderausstellung","특별전"],"Cologne Bonn Airport":["Cologne Bonn Airport","Flughafen Köln/Bonn","쾰른 본 공항"],"Cologne, Germany":["Cologne, Germany","Köln, Deutschland","쾰른, 독일"],"Denver, Colorado, USA":["Denver, Colorado, USA","Denver, Colorado, USA","덴버, 콜로라도, 미국"],"Seoul, South Korea":["Seoul, South Korea","Seoul, Südkorea","서울, 대한민국"],"New York, USA":["New York, USA","New York, USA","뉴욕, 미국"],"Nashville, USA":["Nashville, USA","Nashville, USA","내슈빌, 미국"],"LA, USA":["LA, USA","Los Angeles, USA","로스앤젤레스, 미국"],"Monheim am Rhein, Germany":["Monheim am Rhein, Germany","Monheim am Rhein, Deutschland","몬하임 암 라인, 독일"],"Lille, France":["Lille, France","Lille, Frankreich","릴, 프랑스"],"Tampere, Finland":["Tampere, Finland","Tampere, Finnland","탐페레, 핀란드"],"AI Art Gallery":["AI Art Gallery","AI Art Gallery","AI 아트 갤러리"],"AI Art Gellery":["AI Art Gellery","AI Art Gallery","AI 아트 갤러리"]});
  const catalogueNodes=[];
  main.querySelectorAll('figure.catalogue tbody td:nth-child(4),figure.catalogue tbody td:nth-child(2) small').forEach(el=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode,key=node.nodeValue.trim();if(Object.hasOwn(translations,key))catalogueNodes.push([node,key,node.nodeValue]);}});
+
+ const officialTitles={'Absolute Dating':'절대연대측정법','Requiem of Geepnae':'지프내 레퀴엠'};
+ const titleNodes=[];
+ main.querySelectorAll('figure.catalogue tbody td:nth-child(2),h1.page-title,h2.page-title').forEach(el=>{
+   const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+   while(walk.nextNode()){
+     const node=walk.currentNode,original=node.nodeValue;
+     const key=original.trim().replace(/\s*↗$/,'');
+     if(Object.hasOwn(officialTitles,key))titleNodes.push([node,key,original]);
+   }
+ });
+ const homeTitle=home?main.querySelector('.v2-opening .v2-display a'):null;
+ const homeTitleFirst=homeTitle?Array.from(homeTitle.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()==='Absolute'):null;
+ const homeTitleSecond=homeTitle?homeTitle.querySelector('.v2-indent'):null;
  const bio={
  en:'Based in Germany and South Korea, On Lee works with the body as a medium capable of expanding without limits at the boundaries of displacement and embodiment. Drawing on performance and the theatrical self, Lee traces the flow of extended bodies in various ways, primarily within virtual environments.',
  de:'On Lee lebt und arbeitet in Deutschland und Südkorea. Im Zentrum der künstlerischen Praxis steht der Körper als Medium, das sich an den Grenzen von Displacement und Verkörperung unbegrenzt erweitern kann. Ausgehend von Performance und dem theatralen Selbst verfolgt Lee auf verschiedene Weise die Bewegungen erweiterter Körper, vor allem in virtuellen Umgebungen.',
@@ -166,6 +180,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const n=languages.indexOf(lang);
    targets.forEach(([el,key])=>{el.textContent=translations[key][n]});
    catalogueNodes.forEach(([node,key,original])=>{node.nodeValue=original.replace(key,translations[key][n]);});
+   titleNodes.forEach(([node,key,original])=>{node.nodeValue=lang==='ko'?original.replace(key,officialTitles[key]):original;});
+   if(homeTitleFirst&&homeTitleSecond){homeTitleFirst.nodeValue=lang==='ko'?'절대':'Absolute';homeTitleSecond.textContent=lang==='ko'?'연대측정법':'Dating';}
    if(originalBio)originalBio.textContent=bio[lang];
  }
  const urlLang=new URLSearchParams(location.search).get('lang');
