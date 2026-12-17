@@ -1,5 +1,5 @@
 # On Lee — portfolio migration
 
-Experimental reconstruction of On Lee's portfolio. Original WordPress sites and domain settings remain unchanged.
+Standalone HTML/CSS/JavaScript proof of concept for the On Lee portfolio. The source WordPress sites and DNS are unchanged.
 
-The `portfolio-preview` branch contains a standalone HTML/CSS/JavaScript proof of concept.
+GitHub Pages is configured through Settings → Pages → Source: GitHub Actions. See MIGRATION.md for image and page migration caveats.
