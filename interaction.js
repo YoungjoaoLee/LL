@@ -156,7 +156,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const bio={
  en:'Based in Germany and South Korea, On Lee works with the body as a medium capable of expanding without limits at the boundaries of displacement and embodiment. Drawing on performance and the theatrical self, Lee traces the flow of extended bodies in various ways, primarily within virtual environments.',
  de:'On Lee lebt und arbeitet in Deutschland und Südkorea. Im Zentrum der künstlerischen Praxis steht der Körper als Medium, das sich an den Grenzen von Displacement und Verkörperung unbegrenzt erweitern kann. Ausgehend von Performance und dem theatralen Selbst verfolgt Lee auf verschiedene Weise die Bewegungen erweiterter Körper, vor allem in virtuellen Umgebungen.',
- ko:'독일과 한국을 기반으로 활동하는 온 리는 장소의 이동과 체화의 경계에서 무한히 확장될 수 있는 매체로서의 몸을 다룬다. 퍼포먼스와 연극적 자아를 바탕으로, 주로 가상 환경에서 확장된 몸들의 흐름을 다양한 방식으로 추적한다.'
+ ko:'독일과 한국을 기반으로 활동하는 이온은 장소의 이동과 체화의 경계에서 무한히 확장될 수 있는 매체로서의 몸을 다룬다. 퍼포먼스와 연극적 자아를 바탕으로, 주로 가상 환경에서 확장된 몸들의 흐름을 다양한 방식으로 추적한다.'
  };
  const targets=Array.from(main.querySelectorAll('.record-strip p,.record-strip a,.catalogue-title,.catalogue th mark,.catalogue th,.on-info h1,.info-identity p,h2,.v2-topline span,.v2-end a,.on-record-toggle')).filter(el=>el.children.length===0&&translations[el.textContent.trim()]&&!el.matches('.home-en,.home-de,.home-ko')).map(el=>[el,el.textContent.trim()]);
  const originalBio=isInfo?main.querySelector('.info-bio p'):null;
@@ -167,6 +167,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(!languages.includes(lang))lang='en';
    root.lang=lang;root.dataset.siteLanguage=lang;
    document.querySelectorAll('.sitehead .wordmark').forEach(el=>{el.textContent=lang==='ko'?'이온':'ON LEE';});
+   main.querySelectorAll('.info-identity p').forEach(el=>{if(['On Lee','이온'].includes(el.textContent.trim()))el.textContent=lang==='ko'?'이온':'On Lee';});
    if(save){
      try{localStorage.setItem('onlee-language',lang)}catch(e){}
      try{const u=new URL(location.href);u.searchParams.set('lang',lang);if(hashLang())u.hash='';history.replaceState(null,'',u)}catch(e){}
