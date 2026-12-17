@@ -4,7 +4,7 @@ on:
     branches: [master]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -18,6 +18,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Archive original WordPress media when accessible
+        run: python3 scripts/archive-media.py
+      - name: Save independent media to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- '*.html' 'assets/media'
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive reachable portfolio media locally"
+            git push
+          fi
+      - name: Check links, images and content
+        run: python3 scripts/site-audit.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
