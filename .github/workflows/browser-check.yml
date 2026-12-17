@@ -10,10 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install Chromium browser
         run: |
-          python3 -m pip install --user playwright
-          python3 -m playwright install --with-deps chromium
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
       - name: Start local preview and validate design
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/onlee-preview.log 2>&1 &
