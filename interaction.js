@@ -55,3 +55,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // GitHub project Pages uses /LL/; a future custom domain uses the root.
 (function(){const prefix=location.hostname.endsWith('.github.io')?'/LL':'';if(!prefix)return;for(const a of document.querySelectorAll('a[href^="/"]')){const href=a.getAttribute('href');if(href&&!href.startsWith('//'))a.setAttribute('href',prefix+href)}})();
+
+// Keep legacy #lang-ko selectors while presenting the requested KR label.
+(function(){for(const a of document.querySelectorAll('.language-switch a#lang-ko'))a.textContent='KR';})();
