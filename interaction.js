@@ -140,9 +140,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const catalogueNodes=[];
  main.querySelectorAll('figure.catalogue tbody td:nth-child(4),figure.catalogue tbody td:nth-child(2) small').forEach(el=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode,key=node.nodeValue.trim();if(Object.hasOwn(translations,key))catalogueNodes.push([node,key,node.nodeValue]);}});
 
- const officialTitles={'Absolute Dating':'절대연대측정법','Requiem of Geepnae':'지프내 레퀴엠'};
+ const officialTitles={'Absolute Dating':'절대연대측정법','Requiem of Geepnae':'지프내 레퀴엠','Ecdysis':'탈피','ECDYSIS':'탈피'};
  const titleNodes=[];
- main.querySelectorAll('figure.catalogue tbody td:nth-child(2),h1.page-title,h2.page-title').forEach(el=>{
+ main.querySelectorAll('figure.catalogue tbody td:nth-child(2),h1.page-title,h2.page-title,.v2-ecdysis h1 a,.v2-ecdysis h2 a').forEach(el=>{
    const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
    while(walk.nextNode()){
      const node=walk.currentNode,original=node.nodeValue;
@@ -166,6 +166,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function select(lang,save){
    if(!languages.includes(lang))lang='en';
    root.lang=lang;root.dataset.siteLanguage=lang;
+   document.querySelectorAll('.sitehead .wordmark').forEach(el=>{el.textContent=lang==='ko'?'이온':'ON LEE';});
    if(save){
      try{localStorage.setItem('onlee-language',lang)}catch(e){}
      try{const u=new URL(location.href);u.searchParams.set('lang',lang);if(hashLang())u.hash='';history.replaceState(null,'',u)}catch(e){}
