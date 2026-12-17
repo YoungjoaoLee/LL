@@ -52,3 +52,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // Accessible language selection without WordPress page restrictions
 (function(){const links=document.querySelectorAll('.home-language a');function setLang(){const code=location.hash==='#home-de'?'de':location.hash==='#home-ko'?'ko':'en';document.documentElement.lang=code;links.forEach(x=>{x.classList.toggle('active',x.id==='home-'+code);x.setAttribute('aria-current',x.id==='home-'+code?'true':'false')});}window.addEventListener('hashchange',setLang);setLang()})();
+
+// GitHub project Pages uses /LL/; a future custom domain uses the root.
+(function(){const prefix=location.hostname.endsWith('.github.io')?'/LL':'';if(!prefix)return;for(const a of document.querySelectorAll('a[href^="/"]')){const href=a.getAttribute('href');if(href&&!href.startsWith('//'))a.setAttribute('href',prefix+href)}})();
