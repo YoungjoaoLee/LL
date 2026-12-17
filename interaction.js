@@ -50,8 +50,101 @@ home.classList.add('hover-ready');
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
-// Accessible language selection without WordPress page restrictions
-(function(){const links=document.querySelectorAll('.home-language a');function setLang(){const code=location.hash==='#home-de'?'de':location.hash==='#home-ko'?'ko':'en';document.documentElement.lang=code;links.forEach(x=>{x.classList.toggle('active',x.id==='home-'+code);x.setAttribute('aria-current',x.id==='home-'+code?'true':'false')});}window.addEventListener('hashchange',setLang);setLang()})();
+// Shared language register: one selector on every page, persistent preference.
+(function(){
+ const languages=['en','de','ko'], labels={en:'EN',de:'DE',ko:'KR'};
+ const root=document.documentElement;
+ const main=document.querySelector('main');
+ if(!main)return;
+ const path=location.pathname.replace(/\/$/,'');
+ const isInfo=path.endsWith('/about-2'), isContact=path.endsWith('/contact');
+ const home=main.classList.contains('v2-home');
+ const existing=Array.from(document.querySelectorAll('.home-language,.language-switch'));
+ let bar=existing.shift();
+ if(!bar){
+   bar=document.createElement('div');
+   bar.className='language-switch';
+   main.prepend(bar);
+ }
+ existing.forEach(el=>el.remove());
+ bar.classList.add('site-language-register');
+ bar.setAttribute('role','group');
+ bar.setAttribute('aria-label','Language');
+ bar.replaceChildren();
+ const style=document.createElement('style');
+ style.textContent=`
+ .site-language-register{display:flex!important;justify-content:flex-end!important;align-items:baseline!important;gap:12px!important;font:400 16px/1.55 Arial,Helvetica,sans-serif!important;color:#171717!important;white-space:nowrap!important}
+ .site-language-register a{font:inherit!important;color:inherit!important;text-decoration:none!important;display:inline-block!important}
+ .site-language-register a[aria-current="true"]{text-decoration:underline!important;text-underline-offset:4px}
+ .site-language-register .lang-divider{font:inherit!important}
+ @media(max-width:700px){body main .site-language-register,body main .site-language-register a,body main .site-language-register .lang-divider{font:400 clamp(12px,3.2vw,15px)/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}body main .site-language-register{gap:9px!important}}
+ `;
+ document.head.append(style);
+ const elements={};
+ languages.forEach((lang,i)=>{
+   if(i){const sep=document.createElement('span');sep.className='lang-divider';sep.textContent='/';sep.setAttribute('aria-hidden','true');bar.append(sep);}
+   const a=document.createElement('a');a.textContent=labels[lang];a.href='#'+(home?'home':'lang')+'-'+lang;a.id=(home?'home':'lang')+'-'+lang;a.setAttribute('hreflang',lang);
+   a.addEventListener('click',e=>{e.preventDefault();select(lang,true)});
+   bar.append(a);elements[lang]=a;
+ });
+ const translations={
+ 'Selected works':['Selected works','Ausgewählte Arbeiten','주요 작품'],
+ 'Language':['Language','Sprache','언어'],
+ 'CATALOGUE':['CATALOGUE','KATALOG','카탈로그'],
+ 'Work index.':['Work index.','Werkverzeichnis.','작품 인덱스.'],
+ 'Exhibition index.':['Exhibition index.','Ausstellungsverzeichnis.','전시 인덱스.'],
+ 'Artworks':['Artworks','Kunstwerke','예술 작품'],
+ 'Film':['Film','Film','영화'],
+ 'Acting':['Acting','Schauspiel','연기'],
+ 'Theatre':['Theatre','Theater','연극'],
+ 'Info.':['Info.','Info.','소개.'],
+ 'Contact.':['Contact.','Kontakt.','연락처.'],
+ 'Email':['Email','E-Mail','이메일'],
+ 'No.':['No.','Nr.','번호'],
+ 'Work':['Work','Werk','작품'],
+ 'Year':['Year','Jahr','연도'],
+ 'Form':['Form','Medium','형식'],
+ 'Exhibition':['Exhibition','Ausstellung','전시'],
+ 'Venue / Location':['Venue / Location','Ort / Institution','장소 / 기관'],
+ 'Back to index ↗':['Back to index ↗','Zum Verzeichnis ↗','인덱스로 돌아가기 ↗'],
+ 'Work index +':['Work index +','Werkverzeichnis +','작품 인덱스 +'],
+ 'On Lee / Information +':['On Lee / Information +','On Lee / Information +','On Lee / 소개 +'],
+ 'View record +':['View record +','Eintrag ansehen +','작품 정보 +']
+ };
+ const bio={
+ en:'Based in Germany and South Korea, On Lee works with the body as a medium capable of expanding without limits at the boundaries of displacement and embodiment. Drawing on performance and the theatrical self, Lee traces the flow of extended bodies in various ways, primarily within virtual environments.',
+ de:'On Lee lebt und arbeitet in Deutschland und Südkorea. Im Zentrum der künstlerischen Praxis steht der Körper als Medium, das sich an den Grenzen von Displacement und Verkörperung unbegrenzt erweitern kann. Ausgehend von Performance und dem theatralen Selbst verfolgt Lee auf verschiedene Weise die Bewegungen erweiterter Körper, vor allem in virtuellen Umgebungen.',
+ ko:'독일과 한국을 기반으로 활동하는 온 리는 장소의 이동과 체화의 경계에서 무한히 확장될 수 있는 매체로서의 몸을 다룬다. 퍼포먼스와 연극적 자아를 바탕으로, 주로 가상 환경에서 확장된 몸들의 흐름을 다양한 방식으로 추적한다.'
+ };
+ const targets=Array.from(main.querySelectorAll('.record-strip p,.record-strip a,.catalogue-title,.catalogue th mark,.catalogue th,.on-info h1,.info-identity p,h2,.v2-topline span,.v2-end a,.on-record-toggle')).filter(el=>el.children.length===0&&translations[el.textContent.trim()]&&!el.matches('.home-en,.home-de,.home-ko')).map(el=>[el,el.textContent.trim()]);
+ const originalBio=isInfo?main.querySelector('.info-bio p'):null;
+ if(originalBio)bio.en=originalBio.textContent;
+ function readStored(){try{return localStorage.getItem('onlee-language')}catch(e){return null}}
+ function hashLang(){const m=location.hash.match(/^#(?:home|lang)-(en|de|ko)$/);return m&&m[1]}
+ function select(lang,save){
+   if(!languages.includes(lang))lang='en';
+   root.lang=lang;root.dataset.siteLanguage=lang;
+   if(save){
+     try{localStorage.setItem('onlee-language',lang)}catch(e){}
+     try{const u=new URL(location.href);u.searchParams.set('lang',lang);if(hashLang())u.hash='';history.replaceState(null,'',u)}catch(e){}
+   }
+   for(const key of languages){elements[key].setAttribute('aria-current',key===lang?'true':'false');elements[key].classList.toggle('active',key===lang);}
+   const groups=new Set(Array.from(main.querySelectorAll('.copy-en,.copy-de,.copy-ko')).map(el=>el.parentElement));
+   groups.forEach(parent=>{
+     const items=Array.from(parent.children).filter(el=>el.matches('.copy-en,.copy-de,.copy-ko'));
+     const chosen=items.some(el=>el.classList.contains('copy-'+lang))?lang:items.some(el=>el.classList.contains('copy-en'))?'en':null;
+     if(!chosen)return;
+     items.forEach(el=>el.style.setProperty('display',el.classList.contains('copy-'+chosen)?(el.tagName==='SPAN'?'inline':'block'):'none','important'));
+   });
+   main.querySelectorAll('.home-en,.home-de,.home-ko').forEach(el=>el.style.setProperty('display',el.classList.contains('home-'+lang)?'inline':'none','important'));
+   const n=languages.indexOf(lang);
+   targets.forEach(([el,key])=>{el.textContent=translations[key][n]});
+   if(originalBio)originalBio.textContent=bio[lang];
+ }
+ const urlLang=new URLSearchParams(location.search).get('lang');
+ select(hashLang()||urlLang||readStored()||'en',!!(hashLang()||urlLang));
+ window.addEventListener('hashchange',()=>{const lang=hashLang();if(lang)select(lang,true)});
+})();
 
 // GitHub project Pages uses /LL/; a future custom domain uses the root.
 (function(){const prefix=location.hostname.endsWith('.github.io')?'/LL':'';if(!prefix)return;for(const a of document.querySelectorAll('a[href^="/"]')){const href=a.getAttribute('href');if(href&&!href.startsWith('//'))a.setAttribute('href',prefix+href)}})();
