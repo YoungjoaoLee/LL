@@ -444,3 +444,80 @@ a{color:inherit}button{font:inherit}.sitehead{display:flex;flex-direction:row-re
     min-height:44px;
   }
 }
+
+
+/* Mobile navigation and catalogue — keep index labels on one line */
+@media (max-width:700px) {
+  body > .sitehead,
+  body:has(> main.v2-home:not(.ex-home)) > .sitehead {
+    flex-direction:row-reverse!important;
+    flex-wrap:nowrap!important;
+    align-items:baseline!important;
+    justify-content:space-between!important;
+    padding:20px clamp(12px,4vw,28px)!important;
+    gap:clamp(7px,2vw,16px)!important;
+  }
+  body > .sitehead .wordmark,
+  body:has(> main.v2-home:not(.ex-home)) > .sitehead .wordmark {
+    flex:0 0 auto!important;
+    white-space:nowrap!important;
+    font-size:clamp(14px,4.2vw,21px)!important;
+  }
+  body > .sitehead .topnav,
+  body:has(> main.v2-home:not(.ex-home)) > .sitehead .topnav {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-wrap:nowrap!important;
+    gap:clamp(6px,2vw,15px)!important;
+    white-space:nowrap!important;
+  }
+  body > .sitehead .topnav a,
+  body:has(> main.v2-home:not(.ex-home)) > .sitehead .topnav a {
+    flex:0 0 auto!important;
+    font-size:clamp(10.5px,3vw,15px)!important;
+    line-height:1.55!important;
+    white-space:nowrap!important;
+  }
+  .archive-page .layout:has(h1.catalogue-title) {
+    padding-inline:clamp(12px,4vw,28px)!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin-inline:0!important;
+    overflow-x:auto!important;
+    overscroll-behavior-inline:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue table {
+    table-layout:auto!important;
+    width:100%!important;
+    min-width:100%!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue :is(th,td) {
+    width:auto!important;
+    white-space:nowrap!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    padding:9px clamp(6px,1.7vw,12px) 9px 0!important;
+    font-size:clamp(10.5px,2.85vw,13px)!important;
+    line-height:1.5!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue :is(th,td):last-child {
+    padding-right:0!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue td:nth-child(2) {
+    font-size:clamp(10.5px,2.85vw,13px)!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue td a {
+    font-size:inherit!important;
+    white-space:nowrap!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue td small {
+    font-size:clamp(10px,2.65vw,11px)!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) figure.catalogue th {
+    font-size:clamp(10px,2.65vw,11px)!important;
+  }
+}
