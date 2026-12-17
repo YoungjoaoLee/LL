@@ -78,6 +78,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  .site-language-register a[aria-current="true"]{text-decoration:underline!important;text-underline-offset:4px}
  .site-language-register .lang-divider{font:inherit!important}
  @media(max-width:700px){body main .site-language-register,body main .site-language-register a,body main .site-language-register .lang-divider,body #main .site-language-register,body #main .site-language-register a,body #main .site-language-register .lang-divider,body main.v2-home .site-language-register,body main.v2-home .site-language-register a{font:400 clamp(12px,3.2vw,15px)/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}body main .site-language-register{gap:9px!important}}
+
+ @media(max-width:700px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body.archive-page .layout{padding-inline:clamp(12px,4vw,28px)!important}
+ body.archive-page #main .record-strip,body.archive-page #main .record-strip :is(p,span,a){font:400 11px/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .record-strip a{text-decoration:none!important}
+ body.archive-page #main .site-language-register,body.archive-page #main .site-language-register a,body.archive-page #main .site-language-register .lang-divider{font:400 12px/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .site-language-register a{text-decoration:none!important}
+ body.archive-page #main .site-language-register a[aria-current="true"]{text-decoration:underline!important;text-underline-offset:4px}
+ body.archive-page #main h1.catalogue-title,body.archive-page #main .on-info h1{font:400 26px/1.2 Arial,Helvetica,sans-serif!important;letter-spacing:-.035em!important}
+ body.archive-page #main:has(h1.catalogue-title) h2{font:400 13px/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .on-info .info-identity p{font:400 13px/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .on-info .info-bio p,body.archive-page #main .on-info .info-bio p a{font:400 13px/1.7 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .on-info .info-grid{grid-template-columns:1fr!important;margin-left:0!important;gap:18px!important}
+ body.archive-page #main h1.page-title{font:400 clamp(25px,7vw,38px)/1.08 Arial,Helvetica,sans-serif!important;letter-spacing:-.045em!important}
+ body.archive-page #main figcaption{font-size:11px!important;line-height:1.55!important}
+ body.archive-page #main .ad-meta,body.archive-page #main .ad-meta :is(dt,dd,dl,p,span){font-size:11px!important;line-height:1.6!important}
+ body.archive-page #main .ad-meta dl{grid-template-columns:minmax(65px,27%) minmax(0,1fr)!important}
+ body.archive-page #main .ad-intro p,body.archive-page #main .language-copy p{font:400 13px/1.7 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}
+ body.archive-page #main .ad-meta a.film-link,body.archive-page #main a.film-link{font-size:13px!important;line-height:1.55!important}
+ body.archive-page #main .record-navigation,body.archive-page #main .related-records:not(.lineage-graph){font-size:12px!important}
+ }
  `;
  document.head.append(style);
  const elements={};
@@ -111,6 +133,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  'On Lee / Information +':['On Lee / Information +','On Lee / Information +','On Lee / 소개 +'],
  'View record +':['View record +','Eintrag ansehen +','작품 정보 +']
  };
+
+ Object.assign(translations,{"Performance":["Performance","Performance","퍼포먼스"],"Video":["Video","Video","영상"],"Video · sound":["Video · sound","Video · Ton","영상 · 사운드"],"Video · sound · artist book":["Video · sound · artist book","Video · Ton · Künstlerbuch","영상 · 사운드 · 아티스트 북"],"Video · Full HD":["Video · Full HD","Video · Full HD","영상 · Full HD"],"Participatory performance":["Participatory performance","Partizipative Performance","참여형 퍼포먼스"],"Sound · storyboard":["Sound · storyboard","Ton · Storyboard","사운드 · 스토리보드"],"Simulation":["Simulation","Simulation","시뮬레이션"],"Performance · installation":["Performance · installation","Performance · Installation","퍼포먼스 · 설치"],"Installation":["Installation","Installation","설치"],"Performance · video":["Performance · video","Performance · Video","퍼포먼스 · 영상"],"Film · performance":["Film · performance","Film · Performance","영화 · 퍼포먼스"],"Screening":["Screening","Screening","상영"],"Group Exhibition":["Group Exhibition","Gruppenausstellung","단체전"],"Group exhibition":["Group exhibition","Gruppenausstellung","단체전"],"Solo Exhibition":["Solo Exhibition","Einzelausstellung","개인전"],"Special Exhibition":["Special Exhibition","Sonderausstellung","특별전"],"Cologne Bonn Airport":["Cologne Bonn Airport","Flughafen Köln/Bonn","쾰른 본 공항"],"Cologne, Germany":["Cologne, Germany","Köln, Deutschland","쾰른, 독일"],"Denver, Colorado, USA":["Denver, Colorado, USA","Denver, Colorado, USA","덴버, 콜로라도, 미국"],"Seoul, South Korea":["Seoul, South Korea","Seoul, Südkorea","서울, 대한민국"],"New York, USA":["New York, USA","New York, USA","뉴욕, 미국"],"Nashville, USA":["Nashville, USA","Nashville, USA","내슈빌, 미국"],"LA, USA":["LA, USA","Los Angeles, USA","로스앤젤레스, 미국"],"Monheim am Rhein, Germany":["Monheim am Rhein, Germany","Monheim am Rhein, Deutschland","몬하임 암 라인, 독일"],"Lille, France":["Lille, France","Lille, Frankreich","릴, 프랑스"],"Tampere, Finland":["Tampere, Finland","Tampere, Finnland","탐페레, 핀란드"],"AI Art Gallery":["AI Art Gallery","AI Art Gallery","AI 아트 갤러리"],"AI Art Gellery":["AI Art Gellery","AI Art Gallery","AI 아트 갤러리"]});
+ const catalogueNodes=[];
+ main.querySelectorAll('figure.catalogue tbody td:nth-child(4),figure.catalogue tbody td:nth-child(2) small').forEach(el=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode,key=node.nodeValue.trim();if(Object.hasOwn(translations,key))catalogueNodes.push([node,key,node.nodeValue]);}});
  const bio={
  en:'Based in Germany and South Korea, On Lee works with the body as a medium capable of expanding without limits at the boundaries of displacement and embodiment. Drawing on performance and the theatrical self, Lee traces the flow of extended bodies in various ways, primarily within virtual environments.',
  de:'On Lee lebt und arbeitet in Deutschland und Südkorea. Im Zentrum der künstlerischen Praxis steht der Körper als Medium, das sich an den Grenzen von Displacement und Verkörperung unbegrenzt erweitern kann. Ausgehend von Performance und dem theatralen Selbst verfolgt Lee auf verschiedene Weise die Bewegungen erweiterter Körper, vor allem in virtuellen Umgebungen.',
@@ -139,6 +165,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    main.querySelectorAll('.home-en,.home-de,.home-ko').forEach(el=>el.style.setProperty('display',el.classList.contains('home-'+lang)?'inline':'none','important'));
    const n=languages.indexOf(lang);
    targets.forEach(([el,key])=>{el.textContent=translations[key][n]});
+   catalogueNodes.forEach(([node,key,original])=>{node.nodeValue=original.replace(key,translations[key][n]);});
    if(originalBio)originalBio.textContent=bio[lang];
  }
  const urlLang=new URLSearchParams(location.search).get('lang');
