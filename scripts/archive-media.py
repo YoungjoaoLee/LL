@@ -16,6 +16,7 @@ saved = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
 rx = re.compile(r'https?://[^\s"<>]+/wp-content/uploads/[^\s"<>)]+', re.I)
 extensions = {".webp",".jpg",".jpeg",".png",".gif",".avif",".svg",".pdf",".mp4",".webm",".mp3",".wav",".ogg",".m4a"}
 fail = {}
+blocked_hosts = {}
 done = 0
 downloaded_bytes = 0
 budget = 850 * 1024 * 1024
@@ -32,6 +33,9 @@ for page in pages:
         ext = Path(parsed.path).suffix.lower()
         if ext not in extensions:
             continue
+        if parsed.hostname in blocked_hosts:
+            fail[url] = 'host unavailable: ' + blocked_hosts[parsed.hostname]
+            continue
         path = saved.get(url)
         if path and not (ROOT / path).exists():
             path = None
@@ -43,7 +47,7 @@ for page in pages:
             target = ROOT / path
             try:
                 req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; portfolio-migration/1.0)", "Accept":"image/avif,image/webp,image/*,*/*;q=0.8"})
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with urllib.request.urlopen(req, timeout=8) as resp:
                     length = int(resp.headers.get("content-length", "0"))
                     if length > single_max:
                         raise ValueError(f"asset exceeds {single_max} bytes")
@@ -67,6 +71,8 @@ for page in pages:
                     done += 1
             except Exception as exc:
                 fail[url] = f"{type(exc).__name__}: {exc}"
+                if isinstance(exc, (TimeoutError, OSError)) or '403' in str(exc) or '401' in str(exc):
+                    blocked_hosts[parsed.hostname] = str(exc)[:180]
                 continue
             saved[url] = path
         relative = os.path.relpath(ROOT / path, page.parent).replace(os.sep, "/")
