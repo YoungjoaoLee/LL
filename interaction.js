@@ -77,7 +77,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  .site-language-register a{font:inherit!important;color:inherit!important;text-decoration:none!important;display:inline-block!important}
  .site-language-register a[aria-current="true"]{text-decoration:underline!important;text-underline-offset:4px}
  .site-language-register .lang-divider{font:inherit!important}
- @media(max-width:700px){body main .site-language-register,body main .site-language-register a,body main .site-language-register .lang-divider{font:400 clamp(12px,3.2vw,15px)/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}body main .site-language-register{gap:9px!important}}
+ @media(max-width:700px){body main .site-language-register,body main .site-language-register a,body main .site-language-register .lang-divider,body #main .site-language-register,body #main .site-language-register a,body #main .site-language-register .lang-divider,body main.v2-home .site-language-register,body main.v2-home .site-language-register a{font:400 clamp(12px,3.2vw,15px)/1.55 Arial,Helvetica,sans-serif!important;letter-spacing:0!important}body main .site-language-register{gap:9px!important}}
  `;
  document.head.append(style);
  const elements={};
