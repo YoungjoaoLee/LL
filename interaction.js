@@ -156,7 +156,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const bio={
   "en": "On Lee is based in Germany and South Korea. Lee’s interests include gender and diaspora, displacement, embodiment, and the performativity of existence. Through performance, virtual environments, and other approaches, Lee explores the possibilities of extending the body.",
   "de": "On Lee lebt und arbeitet in Deutschland und Südkorea. Das Interesse gilt Gender und Diaspora, Verschiebung, Verkörperung und der Performativität des Daseins. Durch Performance, virtuelle Umgebungen und weitere Ansätze erkundet Lee die Möglichkeiten der Erweiterung des Körpers.",
-  "ko": "이온은 독일과 한국을 기반으로 활동한다. 젠더와 디아스포라, 변위와 체화, 존재의 수행성에 관심을 두고 있다. 퍼포먼스와 가상 환경을 비롯한 다양한 방식으로 몸이 확장될 수 있는 가능성을 탐색한다."
+  "ko": "독일과 한국을 기반으로 활동하는 이온은 젠더와 디아스포라, 변위와 체화, 존재의 수행성에 관심을 두고 있다. 퍼포먼스와 가상 환경을 비롯한 다양한 방식으로 몸이 확장될 수 있는 가능성을 탐색한다."
 };
  const targets=Array.from(main.querySelectorAll('.record-strip p,.record-strip a,.catalogue-title,.catalogue th mark,.catalogue th,.on-info h1,.info-identity p,h2,.v2-topline span,.v2-end a,.on-record-toggle')).filter(el=>el.children.length===0&&translations[el.textContent.trim()]&&!el.matches('.home-en,.home-de,.home-ko')).map(el=>[el,el.textContent.trim()]);
  const originalBio=isInfo?main.querySelector('.info-bio p'):null;
