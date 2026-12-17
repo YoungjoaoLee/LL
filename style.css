@@ -521,3 +521,21 @@ a{color:inherit}button{font:inherit}.sitehead{display:flex;flex-direction:row-re
     font-size:clamp(10px,2.65vw,11px)!important;
   }
 }
+
+
+/* Mobile catalogue — align informational typography with the home register */
+@media (max-width:700px) {
+  .archive-page .layout main:has(h1.catalogue-title) .record-strip,
+  .archive-page .layout main:has(h1.catalogue-title) .record-strip :is(p,span,a) {
+    font:400 11px/1.55 Arial,Helvetica,sans-serif!important;
+    letter-spacing:0!important;
+    color:#171717!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) .record-strip p {
+    margin:0!important;
+  }
+  .archive-page .layout main:has(h1.catalogue-title) h2 {
+    font:400 clamp(12px,3.3vw,15px)/1.55 Arial,Helvetica,sans-serif!important;
+    letter-spacing:0!important;
+  }
+}
