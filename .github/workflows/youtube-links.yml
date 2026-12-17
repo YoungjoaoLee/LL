@@ -1,0 +1,16 @@
+name: YouTube link audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/youtube-link-metadata.py
+      - .github/workflows/youtube-links.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public titles and channel identities
+        run: python3 scripts/youtube-link-metadata.py
