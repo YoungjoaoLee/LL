@@ -166,6 +166,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function select(lang,save){
    if(!languages.includes(lang))lang='en';
    root.lang=lang;root.dataset.siteLanguage=lang;
+   const navLabels={en:['Index','Exhibitions','Info','Contact'],de:['Index','Ausstellungen','Info','Kontakt'],ko:['작품','전시','소개','연락처']};
+   document.querySelectorAll('.sitehead .topnav a').forEach((el,i)=>{if(navLabels[lang][i])el.textContent=navLabels[lang][i];});
    document.querySelectorAll('.sitehead .wordmark').forEach(el=>{el.textContent=lang==='ko'?'이온':'ON LEE';});
    main.querySelectorAll('.info-identity p').forEach(el=>{if(['On Lee','이온'].includes(el.textContent.trim()))el.textContent=lang==='ko'?'이온':'On Lee';});
    if(save){
