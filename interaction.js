@@ -160,7 +160,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 };
  const targets=Array.from(main.querySelectorAll('.record-strip p,.record-strip a,.catalogue-title,.catalogue th mark,.catalogue th,.on-info h1,.info-identity p,h2,.v2-topline span,.v2-end a,.on-record-toggle')).filter(el=>el.children.length===0&&translations[el.textContent.trim()]&&!el.matches('.home-en,.home-de,.home-ko')).map(el=>[el,el.textContent.trim()]);
  const originalBio=isInfo?main.querySelector('.info-bio p'):null;
- if(originalBio)bio.en=originalBio.textContent;
+ if(originalBio)bio.en=originalBio.textContent.replace(/\s+/g,' ').trim();
  function readStored(){try{return localStorage.getItem('onlee-language')}catch(e){return null}}
  function hashLang(){const m=location.hash.match(/^#(?:home|lang)-(en|de|ko)$/);return m&&m[1]}
  function select(lang,save){
@@ -188,7 +188,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    catalogueNodes.forEach(([node,key,original])=>{node.nodeValue=original.replace(key,translations[key][n]);});
    titleNodes.forEach(([node,key,original])=>{node.nodeValue=lang==='ko'?original.replace(key,officialTitles[key]):original;});
    if(homeTitleFirst&&homeTitleSecond){homeTitleFirst.nodeValue=lang==='ko'?'절대':'Absolute';homeTitleSecond.textContent=lang==='ko'?'연대측정법':'Dating';}
-   if(originalBio)originalBio.textContent=bio[lang];
+   if(originalBio){originalBio.textContent=bio[lang];if(lang==='en'){const split=bio[lang].indexOf('On Lee explores');if(split>=0){originalBio.textContent=bio[lang].slice(0,split).trimEnd();const second=document.createElement('span');second.style.display='block';second.style.marginTop='1em';second.textContent=bio[lang].slice(split);originalBio.appendChild(second);}}}
  }
  const urlLang=new URLSearchParams(location.search).get('lang');
  select(hashLang()||urlLang||readStored()||'en',!!(hashLang()||urlLang));
