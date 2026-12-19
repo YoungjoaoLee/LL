@@ -1,0 +1,72 @@
+/* Home: a compact asymmetrical title field and responsive archival records. */
+/* Scoped to the portfolio home; work, exhibition and Info pages are unchanged. */
+@media(min-width:701px){
+ main.v2-home:not(.ex-home).hover-ready{padding-top:clamp(30px,4.2svh,46px)!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(32px,5.2svh,60px)!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-opening{
+  min-height:clamp(275px,37svh,415px)!important;
+  padding:0 0 clamp(22px,3.8svh,40px)!important;
+  box-sizing:border-box!important;
+ }
+ main.v2-home:not(.ex-home).hover-ready .v2-work{
+  min-height:clamp(160px,23svh,235px)!important;
+  margin-top:clamp(28px,4.5svh,52px)!important;
+  padding-top:clamp(8px,2svh,20px)!important;
+  box-sizing:border-box!important;
+ }
+ main.v2-home:not(.ex-home).hover-ready .v2-work>.v2-worktitle{
+  margin-block:0!important;
+  width:82%!important;
+ }
+ main.v2-home:not(.ex-home).hover-ready .v2-soom>.v2-worktitle{
+  margin-left:34%!important;width:66%!important;
+  font-size:clamp(50px,7vw,124px)!important;
+ }
+ main.v2-home:not(.ex-home).hover-ready .v2-camouflage>.v2-worktitle{margin-left:7%!important;width:84%!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-fetal>.v2-worktitle{margin-left:50%!important;width:50%!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-ecdysis>.v2-worktitle{margin-left:12%!important;width:80%!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-secret>.v2-worktitle{margin-left:43%!important;width:57%!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-end{padding:clamp(62px,10svh,112px) 0 42px!important}
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record{
+ width:clamp(322px,28vw,410px)!important;
+ max-width:calc(100vw - 32px)!important;
+ max-height:calc(100svh - 112px)!important;
+ padding:17px!important;
+ font:12px/1.5 "Courier New",monospace!important;
+ border:.7px solid #444!important;
+ background:#fafafa!important;
+ box-sizing:border-box!important;
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record-id{
+ font-size:11px!important;letter-spacing:.025em!important;padding-bottom:11px!important;
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record-image{
+ width:100%!important;aspect-ratio:552/310!important;height:auto!important;margin-bottom:12px!important;
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record-title{
+ font:400 19px/1.25 Arial,Helvetica,sans-serif!important;letter-spacing:-.025em!important;padding-bottom:13px!important;
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record table{font:12px/1.5 "Courier New",monospace!important}
+body:has(> main.v2-home:not(.ex-home)) .on-record :is(th,td){
+ font:12px/1.5 "Courier New",monospace!important;padding:7px 4px 7px 0!important;overflow-wrap:anywhere;
+}
+body:has(> main.v2-home:not(.ex-home)) .on-record th{width:35%!important;color:#555!important}
+@media(min-width:701px) and (max-height:660px){
+ body:has(> main.v2-home:not(.ex-home)) .on-record{padding:12px!important;max-height:calc(100svh - 100px)!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record-image{max-height:22svh!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record :is(th,td){padding:5px 3px 5px 0!important}
+}
+@media(max-width:700px){
+ main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(34px,5.5svh,54px)!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-opening{min-height:clamp(150px,27svh,230px)!important;padding:0 0 16px!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-work{min-height:clamp(120px,24svh,190px)!important;margin-top:clamp(18px,3.4svh,32px)!important;padding-top:8px!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record{width:calc(100vw - 32px)!important;max-height:66svh!important;padding:14px!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record[data-mode="touch"]{max-width:560px!important}
+}
+@media(hover:none),(pointer:coarse){
+ main.v2-home:not(.ex-home).hover-ready .on-record-toggle{display:block!important;margin-top:10px!important;margin-left:0!important;border:0!important;text-align:left!important;min-height:44px;font:12px/1.5 Arial,Helvetica,sans-serif!important}
+ main.v2-home:not(.ex-home).hover-ready :is(.v2-soom,.v2-secret)>.on-record-toggle{margin-left:18%!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record[data-mode="touch"]{width:min(410px,calc(100vw - 32px))!important;max-height:66svh!important}
+ body:has(> main.v2-home:not(.ex-home)) .on-record[data-mode="touch"] .on-record-close{display:block!important;padding:0 0 8px 12px!important;font-size:12px!important}
+}

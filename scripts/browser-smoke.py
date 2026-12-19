@@ -24,6 +24,36 @@ with sync_playwright() as p:
     assert desktop.locator(".on-record-leader path").get_attribute("d").startswith("M "), "leader line geometry"
     desktop.screenshot(path=str(art/"desktop-hover.png"),full_page=False)
     results.append("Desktop hover popup, halftone and SVG cursor line")
+    # Verify near-title placement across the compact desktop field, rather than
+    # only testing the opening title. Capture the full range of alignments.
+    for width,height in [(1440,900),(1280,720),(1024,768)]:
+        check=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1)
+        check.on("pageerror",lambda e: errors.append(str(e)))
+        check.goto(base+"/",wait_until="networkidle")
+        check.locator("main.hover-ready").wait_for()
+        check.locator("#home-en").click()
+        checks=[]
+        for i,selector in enumerate([".v2-opening h1 a",".v2-soom h2 a",".v2-camouflage h2 a",".v2-fetal h2 a",".v2-ecdysis h2 a",".v2-secret h2 a"]):
+            current=check.locator(selector)
+            current.evaluate("(el)=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            check.wait_for_timeout(80)
+            check.mouse.move(2,2)
+            bounds=current.evaluate("""el=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const range=document.createRange();range.selectNodeContents(walk.currentNode);const r=Array.from(range.getClientRects()).find(r=>r.width>0);if(r)return {l:r.left,r:r.right,t:r.top,b:r.bottom}}}""")
+            for fraction in [.18,.52,.85]:
+                x=max(2,min(width-2,bounds["l"]+(bounds["r"]-bounds["l"])*fraction))
+                y=(bounds["t"]+bounds["b"])/2
+                check.mouse.move(x,y)
+                record=check.locator("#on-record")
+                record.wait_for(state="visible",timeout=6000)
+                data=record.evaluate("""el=>{const r=el.getBoundingClientRect();const d=document.querySelector('.on-record-leader path').getAttribute('d');const v=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number);return{x:r.x,y:r.y,w:r.width,h:r.height,leader:Math.round(Math.hypot(v[2]-v[0],v[3]-v[1]))}}""")
+                assert data["x"]>=0 and data["y"]>=0 and data["x"]+data["w"]<=width+2 and data["y"]+data["h"]<=height+2, f"record outside viewport: {width}, {selector}, {data}"
+                checks.append({"title":selector,"pointer":fraction,**data})
+                if width==1440 and fraction==.52:
+                    check.screenshot(path=str(art/f"desktop-record-{i}.png"))
+        assert check.evaluate("document.documentElement.scrollWidth<=innerWidth+2"), f"home horizontal overflow: {width}"
+        (art/f"record-geometry-{width}.json").write_text(json.dumps(checks,indent=2))
+        results.append(f"{width} × {height}: all six desktop records remain within the viewport")
+        check.close()
     desktop.locator("#home-de").click()
     assert desktop.locator(".home-de").first.is_visible(), "German home label"
     desktop.locator("#home-ko").click()

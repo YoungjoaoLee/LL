@@ -9,27 +9,51 @@ function halftone(sourceImage){const image=new Image();image.crossOrigin='anonym
 let active=null, mode='pointer',dock=null;
 function hide(){popup.hidden=true;leader.style.display='none';active=null;home.querySelectorAll('.on-record-toggle').forEach(b=>b.setAttribute('aria-expanded','false'));}
 function position(x,y){
-const r=popup.getBoundingClientRect(),pad=Math.max(24,Math.min(56,innerWidth*.035)),topSafe=90;
-if(mode==='touch'){leader.style.display='none';return}
-if(!dock){
-const boxes=[];home.querySelectorAll('h1 a,h2 a').forEach(el=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const range=document.createRange();range.selectNodeContents(walk.currentNode);for(const q of range.getClientRects()){if(q.bottom>0&&q.top<innerHeight&&q.width>0)boxes.push(q)}}});
-const badge=document.querySelector('#wpcom-preview-site-badge');if(badge)boxes.push(badge.getBoundingClientRect());
-const section=active.closest('.v2-opening,.v2-work'),sr=section.getBoundingClientRect(),preferred=section.matches('.v2-soom,.v2-secret')?'left':'right';
-const ys=[sr.top+32,(innerHeight-r.height)*.46,innerHeight-r.height-pad,topSafe];
-let best=null;
-for(const side of ['left','right'])for(const rawY of ys){
-const left=side==='right'?innerWidth-pad-r.width:pad,top=Math.max(topSafe,Math.min(innerHeight-r.height-pad,rawY));
-let overlap=0;for(const q of boxes){overlap+=Math.max(0,Math.min(left+r.width+20,q.right)-Math.max(left-20,q.left))*Math.max(0,Math.min(top+r.height+20,q.bottom)-Math.max(top-20,q.top))}
-const distance=Math.hypot(x-Math.max(left,Math.min(left+r.width,x)),y-Math.max(top,Math.min(top+r.height,y)));
-const score=overlap*100+Math.abs(distance-189)+(side===preferred?0:1000);
-if(!best||score<best.score)best={left,top,score};
-}dock=best;
-}
-popup.style.left=dock.left+'px';popup.style.top=dock.top+'px';
-const left=dock.left,top=dock.top,right=left+r.width,bottom=top+r.height;
-let endX=Math.max(left,Math.min(right,x)),endY=Math.max(top+14,Math.min(bottom-14,y));
-if(x>=left&&x<=right){endY=y<top?top:bottom}
-leader.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);leader.querySelector('path').setAttribute('d','M '+x+' '+y+' L '+endX+' '+endY);leader.querySelector('circle').setAttribute('cx',x);leader.querySelector('circle').setAttribute('cy',y);leader.style.display='block';
+ if(mode==='touch'){popup.style.removeProperty('max-height');leader.style.display='none';return}
+ const vw=innerWidth,vh=innerHeight,pad=Math.max(16,Math.min(34,vw*.026));
+ const header=document.querySelector('.sitehead'),headerBottom=header?header.getBoundingClientRect().bottom:0;
+ const topSafe=Math.max(pad,Math.min(vh*.22,headerBottom+12));
+ popup.style.setProperty('max-height',Math.max(120,vh-topSafe-pad)+'px','important');
+ const {width:w,height:h}=popup.getBoundingClientRect();
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
+ const nearest=(box)=>({x:clamp(x,box.left,box.left+w),y:clamp(y,box.top,box.top+h)});
+ const distance=(box)=>{const p=nearest(box);return Math.hypot(x-p.x,y-p.y)};
+ // Keep the record steady for ordinary cursor movement; redock only if the
+ // cursor has moved far enough that the leader becomes disproportionate.
+ if(!dock||distance(dock)>164||distance(dock)<28){
+  const boxes=[];
+  const addText=(el)=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode;if(!node.nodeValue.trim())continue;const range=document.createRange();range.selectNodeContents(node);for(const q of range.getClientRects()){if(q.bottom>topSafe&&q.top<vh&&q.width>0&&q.height>0)boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:el===active})}}};
+  home.querySelectorAll('h1 a,h2 a,.v2-end a,.v2-topline p,.home-language a').forEach(addText);
+  const badge=document.querySelector('#wpcom-preview-site-badge');if(badge){const q=badge.getBoundingClientRect();boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:false})}
+  const gap=clamp(vw*.05,48,78),ideal=82;
+  const xs=[x+gap,x+ideal,x-w-gap,x-w-ideal,x-w*.5,x-w*.25,x-w*.75,pad,vw-pad-w];
+  const ys=[y-h*.48,y-h*.28,y-h*.7,y+gap,y-h-gap,topSafe,vh-pad-h];
+  for(const q of boxes){xs.push(q.right+22,q.left-w-22);ys.push(q.bottom+22,q.top-h-22)}
+  const X=[...new Set(xs.map(v=>Math.round(clamp(v,pad,vw-pad-w))))],Y=[...new Set(ys.map(v=>Math.round(clamp(v,topSafe,vh-pad-h))))];
+  let best=null;
+  for(const left of X)for(const top of Y){
+   const candidate={left,top};let activeArea=0,otherArea=0;
+   for(const q of boxes){
+    const area=Math.max(0,Math.min(left+w+12,q.right)-Math.max(left-12,q.left))*Math.max(0,Math.min(top+h+12,q.bottom)-Math.max(top-12,q.top));
+    if(q.active)activeArea+=area;else otherArea+=area;
+   }
+   const d=distance(candidate),p=nearest(candidate);
+   // Protect visible letterforms first; among unobstructed locations, favor
+   // nearby space and a short, predominantly horizontal leader.
+   const score=activeArea*25+otherArea*5+Math.abs(d-ideal)*1.4+Math.max(0,d-128)*1.2+Math.abs(p.y-y)*.22;
+   if(!best||score<best.score)best={left,top,score};
+  }
+  if(best)dock=best;
+ }
+ if(!dock)return;
+ popup.style.left=dock.left+'px';popup.style.top=dock.top+'px';
+ const left=dock.left,top=dock.top,right=left+w,bottom=top+h;
+ let endX=clamp(x,left,right),endY=clamp(y,top,bottom);
+ if(x>=left&&x<=right&&y>=top&&y<=bottom){
+  const edges=[[x,top,y-top],[x,bottom,bottom-y],[left,y,x-left],[right,y,right-x]].sort((a,b)=>a[2]-b[2]);[endX,endY]=edges[0];
+ }
+ leader.setAttribute('viewBox','0 0 '+vw+' '+vh);
+ leader.querySelector('path').setAttribute('d','M '+x+' '+y+' L '+endX+' '+endY);leader.querySelector('circle').setAttribute('cx',x);leader.querySelector('circle').setAttribute('cy',y);leader.style.display='block';
 }
 const specs=[[".v2-opening",".v3-first-image img",[["REF","01"],["YEAR","2023"],["MEDIUM","Single-channel video, 4K"],["DURATION","21:04"],["WITH","Sound / Artist book"]]],[".v2-soom",".v2-soom img",[["REF","08"],["YEAR","2020"],["MEDIUM","Single-channel video, HD"],["DURATION","2:27"]]],[".v2-camouflage",".v2-camouflage img",[["REF","09"],["YEAR","2020"],["MEDIUM","Single-channel video, 4K"],["DURATION","2:26"]]],[".v2-fetal",".v2-fetal img",[["REF","11"],["YEAR","2019"],["MEDIUM","Performance, installation"],["MATERIAL","Incense sticks made from human hair"],["DOCUMENTATION","HD video, 5:57"]]],[".v2-ecdysis",".v2-ecdysis img",[["REF","07"],["YEAR","2021"],["MEDIUM","Sound, storyboard"],["DURATION","Sound 9:38 / Storyboard 0:37"]]],[".v2-secret",".v2-secret img",[["REF","13"],["YEAR","2017"],["MEDIUM","Participatory performance, drawing"],["DURATION","10 hours"]]]];
 specs.forEach(([sel,imgsel,rows])=>{
