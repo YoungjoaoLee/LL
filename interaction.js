@@ -15,18 +15,22 @@ function position(x,y){
  const topSafe=Math.max(pad,Math.min(vh*.22,headerBottom+12));
  popup.style.setProperty('max-height',Math.max(120,vh-topSafe-pad)+'px','important');
  const {width:w,height:h}=popup.getBoundingClientRect();
+ const openingRecord=vw>=960&&!!active?.closest('.v2-opening');
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
  const nearest=(box)=>({x:clamp(x,box.left,box.left+w),y:clamp(y,box.top,box.top+h)});
  const distance=(box)=>{const p=nearest(box);return Math.hypot(x-p.x,y-p.y)};
  // Keep the record steady for ordinary cursor movement; redock only if the
  // cursor has moved far enough that the leader becomes disproportionate.
- if(!dock||distance(dock)>164||distance(dock)<28){
+ if(!dock||(!openingRecord&&(distance(dock)>164||distance(dock)<28))||(openingRecord&&(y<dock.top-40||y>dock.top+h+40))){
   const boxes=[];
   const addText=(el)=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode;if(!node.nodeValue.trim())continue;const range=document.createRange();range.selectNodeContents(node);for(const q of range.getClientRects()){if(q.bottom>topSafe&&q.top<vh&&q.width>0&&q.height>0)boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:el===active})}}};
   home.querySelectorAll('h1 a,h2 a,.v2-end a,.v2-topline p,.home-language a,.home-scroll-cue').forEach(addText);
   const badge=document.querySelector('#wpcom-preview-site-badge');if(badge){const q=badge.getBoundingClientRect();boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:false})}
   const gap=clamp(vw*.05,48,78),ideal=82;
   const xs=[x+gap,x+ideal,x-w-gap,x-w-ideal,x-w*.5,x-w*.25,x-w*.75,pad,vw-pad-w];
+  const activeRight=Math.max(0,...boxes.filter(q=>q.active).map(q=>q.right));
+  const openingLeft=clamp(Math.max(vw*.52,activeRight+clamp(vw*.07,64,100)),pad,vw-pad-w);
+  if(openingRecord)xs.push(openingLeft);
   const ys=[y-h*.48,y-h*.28,y-h*.7,y+gap,y-h-gap,topSafe,vh-pad-h];
   for(const q of boxes){const gap=q.active?16:6;xs.push(q.right+gap,q.left-w-gap);ys.push(q.bottom+gap,q.top-h-gap)}
   const X=[...new Set(xs.map(v=>Math.round(clamp(v,pad,vw-pad-w))))],Y=[...new Set(ys.map(v=>Math.round(clamp(v,topSafe,vh-pad-h))))];
@@ -41,7 +45,7 @@ function position(x,y){
    const d=distance(candidate),p=nearest(candidate);
    // Never cover the active title; prefer a near-title location over
    // distant whitespace, while penalizing intrusion into other titles.
-   const score=activeArea*25+otherArea*.15+Math.abs(d-ideal)*1.4+Math.max(0,d-128)*1.8+Math.abs(p.y-y)*.22;
+   const score=activeArea*25+otherArea*.15+(openingRecord?Math.abs(left-openingLeft)*8+d*.08+Math.abs(p.y-y)*.4:Math.abs(d-ideal)*1.4+Math.max(0,d-128)*1.8+Math.abs(p.y-y)*.22);
    if(!best||score<best.score)best={left,top,score};
   }
   if(best)dock=best;

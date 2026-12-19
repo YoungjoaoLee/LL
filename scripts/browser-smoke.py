@@ -40,6 +40,7 @@ with sync_playwright() as p:
     cue=desktop.locator(".home-scroll-cue")
     assert cue.is_visible(), "visible scroll cue"
     assert cue.bounding_box()["y"]+cue.bounding_box()["height"]<=900, "cue within first viewport"
+    assert cue.bounding_box()["x"]+cue.bounding_box()["width"]>=1440*.93, "scroll cue aligned right"
     assert desktop.locator("#next-work h2").bounding_box()["y"]>=900, "second title must begin below fold"
     cue.click()
     desktop.wait_for_function("document.querySelector('#next-work h2').getBoundingClientRect().top < innerHeight*.5")
@@ -71,6 +72,7 @@ with sync_playwright() as p:
                 record.wait_for(state="visible",timeout=6000)
                 data=record.evaluate("""el=>{const r=el.getBoundingClientRect();const d=document.querySelector('.on-record-leader path').getAttribute('d');const v=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number);return{x:r.x,y:r.y,w:r.width,h:r.height,leader:Math.round(Math.hypot(v[2]-v[0],v[3]-v[1]))}}""")
                 assert data["x"]>=0 and data["y"]>=0 and data["x"]+data["w"]<=width+2 and data["y"]+data["h"]<=height+2, f"record outside viewport: {width}, {selector}, {data}"
+                if i==0: assert data["x"]>=width*.50-2, f"opening record placed in right title field: {width}, {data}"
                 checks.append({"title":selector,"pointer":fraction,**data})
                 if width==1440 and fraction==.52:
                     check.screenshot(path=str(art/f"desktop-record-{i}.png"))
