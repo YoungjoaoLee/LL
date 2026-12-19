@@ -1,8 +1,8 @@
 /* Home: a compact asymmetrical title field and responsive archival records. */
 /* Scoped to the portfolio home; work, exhibition and Info pages are unchanged. */
 @media(min-width:701px){
- main.v2-home:not(.ex-home).hover-ready{padding-top:clamp(30px,4.2svh,46px)!important}
- main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(32px,5.2svh,60px)!important}
+ main.v2-home:not(.ex-home).hover-ready{padding-top:clamp(39px,5.46svh,59.8px)!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(41.6px,6.76svh,78px)!important}
  main.v2-home:not(.ex-home).hover-ready .v2-opening{
   min-height:clamp(357.5px,48.1svh,539.5px)!important;
   padding:0 0 clamp(22px,3.8svh,40px)!important;
@@ -61,7 +61,8 @@ body:has(> main.v2-home:not(.ex-home)) .on-record th{width:35%!important;color:#
  body:has(> main.v2-home:not(.ex-home)) .on-record :is(th,td){padding:5px 3px 5px 0!important}
 }
 @media(max-width:700px){
- main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(34px,5.5svh,54px)!important}
+ main.v2-home:not(.ex-home).hover-ready{padding-top:36.4px!important}
+ main.v2-home:not(.ex-home).hover-ready .v2-topline{margin-bottom:clamp(44.2px,7.15svh,70.2px)!important}
  main.v2-home:not(.ex-home).hover-ready .v2-opening{min-height:clamp(195px,35.1svh,299px)!important;padding:0 0 16px!important}
  main.v2-home:not(.ex-home).hover-ready .v2-work{min-height:clamp(156px,31.2svh,247px)!important;margin-top:clamp(23.4px,4.42svh,41.6px)!important;padding-top:8px!important}
  body:has(> main.v2-home:not(.ex-home)) .on-record{width:calc(100vw - 32px)!important;max-height:66svh!important;padding:14px!important}
@@ -74,3 +75,8 @@ body:has(> main.v2-home:not(.ex-home)) .on-record th{width:35%!important;color:#
  body:has(> main.v2-home:not(.ex-home)) .on-record[data-mode="touch"] .on-record-close{display:block!important;padding:0 0 8px 12px!important;font-size:12px!important}
 }
 
+
+/* Only the two actual title lines are interactive; their surrounding field is inert. */
+main.v2-home:not(.ex-home) .v2-opening .v2-display > a{pointer-events:none!important}
+main.v2-home:not(.ex-home) .v2-opening .v2-display > a > :is(.v2-title-hit,.v2-indent){pointer-events:auto!important;cursor:pointer}
+main.v2-home:not(.ex-home) .v2-opening .v2-display > a > .v2-indent{width:fit-content!important;max-width:84%!important}

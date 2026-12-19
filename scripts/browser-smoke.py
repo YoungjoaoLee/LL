@@ -24,6 +24,19 @@ with sync_playwright() as p:
     assert desktop.locator(".on-record-leader path").get_attribute("d").startswith("M "), "leader line geometry"
     desktop.screenshot(path=str(art/"desktop-hover.png"),full_page=False)
     results.append("Desktop hover popup, halftone and SVG cursor line")
+    # Both title lines work, but the adjacent indented whitespace must be inert.
+    for title_line in [".v2-title-hit", ".v2-indent"]:
+        line=desktop.locator(".v2-opening h1 a "+title_line)
+        line.hover()
+        assert popup.is_visible(), f"hover must activate on title line: {title_line}"
+        box=line.bounding_box()
+        blank_x=min(1430,box["x"]+box["width"]+60)
+        blank_y=box["y"]+box["height"]/2
+        assert blank_x>box["x"]+box["width"], "blank region available"
+        desktop.mouse.move(blank_x,blank_y)
+        popup.wait_for(state="hidden",timeout=3000)
+        assert not desktop.evaluate("([x,y])=>!!document.elementFromPoint(x,y)?.closest('.v2-opening h1 a')",[blank_x,blank_y]), "blank title-side area must not be a link"
+    results.append("Opening title hover only on its two text lines")
     # Verify near-title placement across the compact desktop field, rather than
     # only testing the opening title. Capture the full range of alignments.
     for width,height in [(1440,900),(1280,720),(1024,768)]:
@@ -58,6 +71,7 @@ with sync_playwright() as p:
     assert desktop.locator(".home-de").first.is_visible(), "German home label"
     desktop.locator("#home-ko").click()
     assert desktop.locator(".home-ko").first.is_visible(), "Korean home label"
+    assert desktop.locator(".v2-opening .v2-title-hit").inner_text()=="절대", "Korean title first line"
     desktop.locator("#home-en").click()
     results.append("EN / DE / KR language labels")
     for route in ["/works/","/about/","/about-2/","/contact/","/absolute-dating/","/secret/"]:

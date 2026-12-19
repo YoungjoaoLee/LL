@@ -176,7 +176,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    }
  });
  const homeTitle=home?main.querySelector('.v2-opening .v2-display a'):null;
- const homeTitleFirst=homeTitle?Array.from(homeTitle.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()==='Absolute'):null;
+ const homeTitleFirst=homeTitle?Array.from((homeTitle.querySelector('.v2-title-hit')||homeTitle).childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()==='Absolute'):null;
  const homeTitleSecond=homeTitle?homeTitle.querySelector('.v2-indent'):null;
  const bio={
   "en": "Based in Germany and South Korea, On Lee investigates gender and diaspora, displacement and embodiment, and the performativity of existence. On Lee explores the expansive possibilities of the body through a range of approaches, including performance and virtual environments.",
