@@ -80,3 +80,21 @@ body:has(> main.v2-home:not(.ex-home)) .on-record th{width:35%!important;color:#
 main.v2-home:not(.ex-home) .v2-opening .v2-display > a{pointer-events:none!important}
 main.v2-home:not(.ex-home) .v2-opening .v2-display > a > :is(.v2-title-hit,.v2-indent){pointer-events:auto!important;cursor:pointer}
 main.v2-home:not(.ex-home) .v2-opening .v2-display > a > .v2-indent{width:fit-content!important;max-width:84%!important}
+
+/* Treat the opening title as an independent first viewport. */
+main.v2-home:not(.ex-home).hover-ready .v2-opening{
+ min-height:max(clamp(411px,55.3svh,620px),calc(100svh - var(--opening-top,280px) - 28px))!important;
+ padding-bottom:54px!important;
+}
+main.v2-home:not(.ex-home) .home-scroll-cue{
+ position:absolute;bottom:0;left:0;display:inline-flex!important;align-items:center;gap:12px;
+ font:400 12px/1.5 Arial,Helvetica,sans-serif!important;color:#171717!important;text-decoration:none!important;
+ padding:8px 0;min-height:32px;box-sizing:border-box;
+}
+main.v2-home:not(.ex-home) .home-scroll-cue [aria-hidden="true"]{font-size:17px;line-height:1}
+main.v2-home:not(.ex-home) #next-work{scroll-margin-top:24px}
+@media (max-width:700px){
+ main.v2-home:not(.ex-home).hover-ready .v2-opening{min-height:max(clamp(224px,40.4svh,344px),calc(100svh - var(--opening-top,220px) - 28px))!important}
+ main.v2-home:not(.ex-home) .home-scroll-cue{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){html:has(body > main.v2-home:not(.ex-home)){scroll-behavior:smooth}}

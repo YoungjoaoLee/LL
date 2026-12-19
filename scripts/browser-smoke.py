@@ -37,6 +37,14 @@ with sync_playwright() as p:
         popup.wait_for(state="hidden",timeout=3000)
         assert not desktop.evaluate("([x,y])=>!!document.elementFromPoint(x,y)?.closest('.v2-opening h1 a')",[blank_x,blank_y]), "blank title-side area must not be a link"
     results.append("Opening title hover only on its two text lines")
+    cue=desktop.locator(".home-scroll-cue")
+    assert cue.is_visible(), "visible scroll cue"
+    assert cue.bounding_box()["y"]+cue.bounding_box()["height"]<=900, "cue within first viewport"
+    assert desktop.locator("#next-work h2").bounding_box()["y"]>=900, "second title must begin below fold"
+    cue.click()
+    desktop.wait_for_function("document.querySelector('#next-work h2').getBoundingClientRect().top < innerHeight*.5")
+    desktop.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+    results.append("First viewport isolates opening title; scroll cue navigates to next work")
     # Verify near-title placement across the compact desktop field, rather than
     # only testing the opening title. Capture the full range of alignments.
     for width,height in [(1440,900),(1280,720),(1024,768)]:
@@ -45,6 +53,9 @@ with sync_playwright() as p:
         check.goto(base+"/",wait_until="networkidle")
         check.locator("main.hover-ready").wait_for()
         check.locator("#home-en").click()
+        assert check.locator("#next-work h2").bounding_box()["y"]>=height-2, f"next title visible before scroll at {width}"
+        cue_box=check.locator(".home-scroll-cue").bounding_box()
+        assert cue_box["y"]+cue_box["height"]<=height+2, f"scroll cue outside initial viewport at {width}"
         checks=[]
         for i,selector in enumerate([".v2-opening h1 a",".v2-soom h2 a",".v2-camouflage h2 a",".v2-fetal h2 a",".v2-ecdysis h2 a",".v2-secret h2 a"]):
             current=check.locator(selector)
@@ -84,6 +95,9 @@ with sync_playwright() as p:
     assert desktop.locator("figure.catalogue table").count()>=4, "archive tables"
     mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
     mobile.goto(base+"/",wait_until="networkidle")
+    assert mobile.locator("#next-work h2").bounding_box()["y"]>=844, "mobile next title below fold"
+    cue_box=mobile.locator(".home-scroll-cue").bounding_box()
+    assert cue_box["y"]+cue_box["height"]<=844, "mobile cue in first viewport"
     mobile.screenshot(path=str(art/"mobile-home.png"),full_page=False)
     assert mobile.locator(".on-record-toggle").first.is_visible(), "mobile touch work record"
     mobile.locator(".on-record-toggle").first.click()

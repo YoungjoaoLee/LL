@@ -23,7 +23,7 @@ function position(x,y){
  if(!dock||distance(dock)>164||distance(dock)<28){
   const boxes=[];
   const addText=(el)=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const node=walk.currentNode;if(!node.nodeValue.trim())continue;const range=document.createRange();range.selectNodeContents(node);for(const q of range.getClientRects()){if(q.bottom>topSafe&&q.top<vh&&q.width>0&&q.height>0)boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:el===active})}}};
-  home.querySelectorAll('h1 a,h2 a,.v2-end a,.v2-topline p,.home-language a').forEach(addText);
+  home.querySelectorAll('h1 a,h2 a,.v2-end a,.v2-topline p,.home-language a,.home-scroll-cue').forEach(addText);
   const badge=document.querySelector('#wpcom-preview-site-badge');if(badge){const q=badge.getBoundingClientRect();boxes.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom,active:false})}
   const gap=clamp(vw*.05,48,78),ideal=82;
   const xs=[x+gap,x+ideal,x-w-gap,x-w-ideal,x-w*.5,x-w*.25,x-w*.75,pad,vw-pad-w];
@@ -70,6 +70,17 @@ button.addEventListener('click',()=>{if(active===link&&!popup.hidden){hide()}els
 });
 close.addEventListener('click',hide);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});window.addEventListener('scroll',()=>{if(mode==='pointer')hide()},{passive:true});window.addEventListener('resize',hide);
 home.classList.add('hover-ready');
+const opening=home.querySelector('.v2-opening');
+if(opening&&home.querySelector('.home-scroll-cue')){
+ const measureOpening=()=>opening.style.setProperty('--opening-top',Math.round(opening.getBoundingClientRect().top+scrollY)+'px');
+ measureOpening();
+ window.addEventListener('resize',measureOpening,{passive:true});
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(measureOpening);
+  [document.querySelector('.sitehead'),home.querySelector('.home-language'),home.querySelector('.v2-topline')].filter(Boolean).forEach(el=>observer.observe(el));
+ }
+ if(document.fonts)document.fonts.ready.then(measureOpening);
+}
 
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
