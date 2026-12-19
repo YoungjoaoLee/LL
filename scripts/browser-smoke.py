@@ -80,3 +80,4 @@ with sync_playwright() as p:
     results.append("No uncaught homepage JavaScript errors")
     browser.close()
 print(json.dumps({"passed":results,"count":len(results)},indent=2))
+

@@ -28,19 +28,20 @@ function position(x,y){
   const gap=clamp(vw*.05,48,78),ideal=82;
   const xs=[x+gap,x+ideal,x-w-gap,x-w-ideal,x-w*.5,x-w*.25,x-w*.75,pad,vw-pad-w];
   const ys=[y-h*.48,y-h*.28,y-h*.7,y+gap,y-h-gap,topSafe,vh-pad-h];
-  for(const q of boxes){xs.push(q.right+22,q.left-w-22);ys.push(q.bottom+22,q.top-h-22)}
+  for(const q of boxes){const gap=q.active?16:6;xs.push(q.right+gap,q.left-w-gap);ys.push(q.bottom+gap,q.top-h-gap)}
   const X=[...new Set(xs.map(v=>Math.round(clamp(v,pad,vw-pad-w))))],Y=[...new Set(ys.map(v=>Math.round(clamp(v,topSafe,vh-pad-h))))];
   let best=null;
   for(const left of X)for(const top of Y){
    const candidate={left,top};let activeArea=0,otherArea=0;
    for(const q of boxes){
-    const area=Math.max(0,Math.min(left+w+12,q.right)-Math.max(left-12,q.left))*Math.max(0,Math.min(top+h+12,q.bottom)-Math.max(top-12,q.top));
+    const inset=q.active?10:0;
+    const area=Math.max(0,Math.min(left+w+inset,q.right)-Math.max(left-inset,q.left))*Math.max(0,Math.min(top+h+inset,q.bottom)-Math.max(top-inset,q.top));
     if(q.active)activeArea+=area;else otherArea+=area;
    }
    const d=distance(candidate),p=nearest(candidate);
-   // Protect visible letterforms first; among unobstructed locations, favor
-   // nearby space and a short, predominantly horizontal leader.
-   const score=activeArea*25+otherArea*5+Math.abs(d-ideal)*1.4+Math.max(0,d-128)*1.2+Math.abs(p.y-y)*.22;
+   // Never cover the active title; prefer a near-title location over
+   // distant whitespace, while penalizing intrusion into other titles.
+   const score=activeArea*25+otherArea*.15+Math.abs(d-ideal)*1.4+Math.max(0,d-128)*1.8+Math.abs(p.y-y)*.22;
    if(!best||score<best.score)best={left,top,score};
   }
   if(best)dock=best;
@@ -224,3 +225,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // Keep legacy #lang-ko selectors while presenting the requested KR label.
 (function(){for(const a of document.querySelectorAll('.language-switch a#lang-ko'))a.textContent='KR';})();
+
